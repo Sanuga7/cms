@@ -8,88 +8,108 @@ datasource db {
 
 model Role {
   id     Int     @id @default(autoincrement())
-  role   String  @db.VarChar(45)
+  role   String  @unique @db.VarChar(45)
   admins Admin[]
 }
 
 model Status {
-  id           Int           @id @default(autoincrement())
-  status       String        @db.VarChar(45)
-  admins       Admin[]
-  news         News[]
-  achievements Achievement[]
-  sports       Sport[]
-  societies    Society[]
-  events       Event[]
+  id              Int              @id @default(autoincrement())
+  status          String           @unique @db.VarChar(45)
+  admins          Admin[]
+  news            News[]
+  notices         Notice[]
+  achievements    Achievement[]
+  sports          Sport[]
+  societies       Society[]
+  events          Event[]
+  galleryAlbums   GalleryAlbum[]
+  theaterBookings TheaterBooking[]
 }
 
 model Admin {
-  username     String        @id @db.VarChar(10)
-  fname        String        @db.VarChar(45)
-  lname        String        @db.VarChar(45)
-  lastLogin    DateTime      @map("last_login")
-  password     String        @db.VarChar(255) // Increased for hashed passwords
-  roleId       Int           @map("role_id")
-  statusId     Int           @map("status_id")
-  
-  role         Role          @relation(fields: [roleId], references: [id])
-  status       Status        @relation(fields: [statusId], references: [id])
-  
-  news         News[]
-  achievements Achievement[]
-  sports       Sport[]
-  societies    Society[]
-  events       Event[]
+  username      String         @id @db.VarChar(50)
+  fname         String         @db.VarChar(45)
+  lname         String         @db.VarChar(45)
+  lastLogin     DateTime?      @map("last_login")
+  password      String         @db.VarChar(255)
+  roleId        Int            @map("role_id")
+  statusId      Int            @map("status_id")
+
+  role          Role           @relation(fields: [roleId], references: [id])
+  status        Status         @relation(fields: [statusId], references: [id])
+
+  news          News[]
+  notices       Notice[]
+  achievements  Achievement[]
+  sports        Sport[]
+  societies     Society[]
+  events        Event[]
+  galleryAlbums GalleryAlbum[]
 }
 
 model Image {
-  id           Int           @id @default(autoincrement())
-  path         String        @db.Text
-  news         News[]
-  achievements Achievement[]
-  sports       Sport[]
-  societies    Society[]
-  events       Event[]
+  id            Int            @id @default(autoincrement())
+  path          String         @db.Text
+  news          News[]
+  achievements  Achievement[]
+  sports        Sport[]
+  societies     Society[]
+  events        Event[]
+  galleryAlbums GalleryAlbum[]
 }
 
 model News {
   id          Int      @id @default(autoincrement())
-  title       String   @db.VarChar(45)
+  title       String   @db.VarChar(255)
+  category    String   @db.VarChar(50)
   description String   @db.Text
   addedTime   DateTime @default(now()) @map("added_time")
-  addedUser   String   @db.VarChar(10) @map("added_user")
-  imageId     Int      @map("images_id")
+  addedUser   String   @db.VarChar(50) @map("added_user")
+  imageId     Int?     @map("images_id")
   statusId    Int      @map("status_id")
 
   admin       Admin    @relation(fields: [addedUser], references: [username])
-  image       Image    @relation(fields: [imageId], references: [id])
+  image       Image?   @relation(fields: [imageId], references: [id])
   status      Status   @relation(fields: [statusId], references: [id])
+}
+
+model Notice {
+  id        Int      @id @default(autoincrement())
+  title     String   @db.VarChar(255)
+  addedTime DateTime @default(now()) @map("added_time")
+  addedUser String   @db.VarChar(50) @map("added_user")
+  statusId  Int      @map("status_id")
+
+  admin     Admin    @relation(fields: [addedUser], references: [username])
+  status    Status   @relation(fields: [statusId], references: [id])
+
+  @@map("notices")
 }
 
 model Achievement {
   id          Int      @id @default(autoincrement())
-  title       String   @db.VarChar(45)
+  title       String   @db.VarChar(255)
   description String   @db.Text
   addedTime   DateTime @default(now()) @map("added_time")
   statusId    Int      @map("status_id")
-  imageId     Int      @map("images_id")
-  addedUser   String   @db.VarChar(10) @map("added_user")
+  imageId     Int?     @map("images_id")
+  addedUser   String   @db.VarChar(50) @map("added_user")
 
   status      Status   @relation(fields: [statusId], references: [id])
-  image       Image    @relation(fields: [imageId], references: [id])
+  image       Image?   @relation(fields: [imageId], references: [id])
   admin       Admin    @relation(fields: [addedUser], references: [username])
 }
 
 model Sport {
   id          Int      @id @default(autoincrement())
-  title       String   @db.VarChar(45)
-  description String   @db.VarChar(45)
+  title       String   @db.VarChar(255)
+  description String   @db.Text
   addedTime   DateTime @default(now()) @map("added_time")
-  imageId     Int      @map("images_id")
+  imageId     Int?     @map("images_id")
   statusId    Int      @map("status_id")
-  addedUser   String   @db.VarChar(10) @map("added_user")
+  addedUser   String   @db.VarChar(50) @map("added_user")
 
-  image       Image    @relation(fields: [imageId], references: [id])
+  image       Image?   @relation(fields: [imageId], references: [id])
   status      Status   @relation(fields: [statusId], references: [id])
   admin       Admin    @relation(fields: [addedUser], references: [username])
 
@@ -98,34 +118,71 @@ model Sport {
 
 model Society {
   id          Int      @id @default(autoincrement())
-  title       String   @db.VarChar(45)
-  description String   @db.VarChar(45)
+  title       String   @db.VarChar(255)
+  category    String   @db.VarChar(50)
+  description String   @db.Text
   addedTime   DateTime @default(now()) @map("added_time")
-  imageId     Int      @map("images_id")
+  imageId     Int?     @map("images_id")
   statusId    Int      @map("status_id")
-  addedUser   String   @db.VarChar(10) @map("added_user")
+  addedUser   String   @db.VarChar(50) @map("added_user")
 
-  image       Image    @relation(fields: [imageId], references: [id])
+  image       Image?   @relation(fields: [imageId], references: [id])
   status      Status   @relation(fields: [statusId], references: [id])
   admin       Admin    @relation(fields: [addedUser], references: [username])
 
-  @@map("socities")
+  @@map("societies")
 }
 
 model Event {
   id          Int      @id @default(autoincrement())
-  title       String   @db.VarChar(45)
-  description String   @db.VarChar(45) @map("decription")
+  title       String   @db.VarChar(255)
+  category    String   @db.VarChar(50)
+  description String   @db.Text
   addedTime   DateTime @default(now()) @map("added_time")
   eventDate   DateTime @map("event_date")
   location    String   @db.Text
   statusId    Int      @map("status_id")
-  imageId     Int      @map("images_id")
-  addedUser   String   @db.VarChar(10) @map("added_user")
+  imageId     Int?     @map("images_id")
+  addedUser   String   @db.VarChar(50) @map("added_user")
 
   status      Status   @relation(fields: [statusId], references: [id])
-  image       Image    @relation(fields: [imageId], references: [id])
+  image       Image?   @relation(fields: [imageId], references: [id])
   admin       Admin    @relation(fields: [addedUser], references: [username])
+}
+
+model GalleryAlbum {
+  id          Int      @id @default(autoincrement())
+  title       String   @db.VarChar(255)
+  category    String   @db.VarChar(50)
+  albumDate   String   @db.VarChar(50) @map("album_date")
+  externalUrl String   @db.Text @map("external_url")
+  platform    String   @db.VarChar(50)
+  addedTime   DateTime @default(now()) @map("added_time")
+  imageId     Int?     @map("images_id")
+  statusId    Int      @map("status_id")
+  addedUser   String   @db.VarChar(50) @map("added_user")
+
+  image       Image?   @relation(fields: [imageId], references: [id])
+  status      Status   @relation(fields: [statusId], references: [id])
+  admin       Admin    @relation(fields: [addedUser], references: [username])
+
+  @@map("gallery_albums")
+}
+
+model TheaterBooking {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(150)
+  email     String   @db.VarChar(150)
+  phone     String   @db.VarChar(30)
+  eventDate DateTime @map("event_date")
+  eventType String   @db.VarChar(50) @map("event_type")
+  message   String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+  statusId  Int      @map("status_id")
+
+  status    Status   @relation(fields: [statusId], references: [id])
+
+  @@map("theater_bookings")
 }
 
 model MiscResource {

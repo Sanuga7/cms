@@ -39,13 +39,7 @@ const navLinks = [
   },
   { 
     name: "News", 
-    href: "#", 
-    dropdown: [
-      { name: "School News", href: "/news/school" },
-      { name: "Sports Achievements", href: "/news/sports" },
-      { name: "Student Achievements", href: "/news/students" },
-      { name: "Events", href: "/news/events" },
-    ] 
+    href: "/news",  
   },
   { name: "Gallery", href: "/gallery" },
 ];  

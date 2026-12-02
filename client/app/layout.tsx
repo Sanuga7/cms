@@ -4,6 +4,8 @@ import "./globals.css";
 import { config } from '@fortawesome/fontawesome-svg-core';
 import '@fortawesome/fontawesome-svg-core/styles.css';
 config.autoAddCss = false;
+import Navbar  from './components/navbar';
+import Footer from './components/footer';
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -28,7 +30,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="bg-background text-foreground antialiased font-sans">
+        <Navbar />
         {children}
+        <Footer />
       </body>
     </html>
   );
