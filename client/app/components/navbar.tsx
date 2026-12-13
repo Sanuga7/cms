@@ -10,13 +10,13 @@ const navLinks = [
   { name: "Home", href: "/" },
   { 
     name: "About", 
-    href: "#", 
+    href: "/about", 
     dropdown: [
-      { name: "Vision", href: "/about/vision" },
-      { name: "Mission", href: "/about/mission" },
-      { name: "Principal", href: "/about/principal" },
-      { name: "Prefect Guild", href: "/about/prefects" },
-      { name: "OBA", href: "/about/oba" },
+      { name: "Vision", href: "/about?section=vision" },
+      { name: "Mission", href: "/about?section=mission" },
+      { name: "Principal", href: "/about?section=principal" },
+      { name: "Prefect Guild", href: "/about?section=prefects" },
+      { name: "OBA", href: "/about?section=OBA" },
     ] 
   },
   { name: "History", href: "/history" },
@@ -33,8 +33,8 @@ const navLinks = [
     name: "Sports", 
     href: "#", 
     dropdown: [
-      { name: "Sports", href: "/sports/list" },
-      { name: "Societies", href: "/sports/societies" },
+      { name: "Sports", href: "/sports" },
+      { name: "Societies", href: "/societies" },
     ] 
   },
   { 

@@ -3,6 +3,8 @@ import dotenv from "dotenv";
 import { corsOptions } from "./middleware/cors";
 import cors from "cors";
 import homeRoutes from "./routes/home";
+import aboutRoutes from "./routes/about";
+import societiesRoutes from "./routes/societies";
 
 dotenv.config();
 
@@ -20,6 +22,8 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api", homeRoutes);
+app.use("/api", aboutRoutes)
+app.use("/api", societiesRoutes);
 
 app.listen(PORT, ()=> {
     console.log(`Server is running on port ${PORT}`);

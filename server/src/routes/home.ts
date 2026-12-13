@@ -5,25 +5,27 @@ import { prisma } from "../config/prisma";
 const router = Router();
 
 const getLatestNewsByCategory = (category: string) => {
-    return prisma.news.findMany({
-        where: {
-            category: { equals: category, mode: "insensitive" },
-            status: { status: "active" },
-        },
-        orderBy: { addedTime: "desc" },
-        take: 2,
-        select: {
-            id: true,
-            title: true,
-            description: true,
-            imageId: true,
-            addedTime: true,
-            image: {
-                select: {path: true}
-            }
-        }
-    });           
-}
+  return prisma.news.findMany({
+    where: {
+      newsCategory: {
+        name: { equals: category, mode: "insensitive" },
+      },
+      status: { status: "active" },
+    },
+    orderBy: { addedTime: "desc" },
+    take: 2,
+    select: {
+      id: true,
+      title: true,
+      description: true,
+      imageId: true,
+      addedTime: true,
+      image: {
+        select: { path: true },
+      },
+    },
+  });
+};
 
 router.get("/news", async (req: Request, res: Response) => {
    try{
@@ -39,5 +41,28 @@ router.get("/news", async (req: Request, res: Response) => {
       res.status(500).json({ error: "Failed to fetch general news" });
    }
 });
+
+router.get("/notices", async (req: Request, res: Response) => {
+    try{
+        const notices = await prisma.notice.findMany({
+            where: { statusId: 1 },
+            orderBy: { addedTime: "desc" },
+            take: 5,
+            select: {
+                id: true,
+                title: true,
+                addedTime: true,
+                description: true,
+                resourceUrl: true
+            }
+        })
+        res.status(200).json({ notices });
+    }catch(error){
+        console.error("Failed to Fetch Notices:", error);
+        res.status(500).json({ error: "Failed to fetch notices" });
+    }
+})
+
+
 
 export default router;
