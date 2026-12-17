@@ -6,7 +6,26 @@ const router = Router();
 
 router.get("/getNews", async (req: Request, res: Response) => {
     try{
-        const [newsCategories, news] = await Promise.all([
+          
+        const page = Math.max(1, Number(req.query.page) || 1);
+        const limit = Math.min(20, Math.max(1, Number(req.query.limit) || 6));
+        const skip = (page - 1) * 6;
+
+        const categoryId = req.query.categoryId ? Number(req.query.categoryId) : undefined;
+        const search = typeof req.query.search === "string" ? req.query.search.trim() : ""; 
+
+        const where = {
+           statusId: 1,
+           ...(categoryId && !isNaN(categoryId) ? { categoryId} : {}),
+           ...(search 
+            ? {
+               OR: [
+                { title: { contains: search, mode: "insensitive" as const } }
+               ],
+            } : {}
+           ),
+        };
+        const [newsCategories, news, total] = await Promise.all([
             prisma.newsCategory.findMany({
                 select: {
                     id: true,
@@ -14,8 +33,10 @@ router.get("/getNews", async (req: Request, res: Response) => {
                 }
             }),
             prisma.news.findMany({
-                where: { statusId: { equals: 1 } },
+                where,
                 orderBy: { addedTime: "desc" },
+                skip,
+                take: limit,
                 select: {
                     id: true,
                     title: true,
@@ -31,9 +52,18 @@ router.get("/getNews", async (req: Request, res: Response) => {
                         select: { name: true }
                     }
                 }
-            })
+            }),
+            prisma.news.count({ where })
         ]);
-        res.status(200).json({ newsCategories, news });
+        res.status(200).json({ 
+          newsCategories,
+          news,
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages: Math.ceil(total/limit),
+        },  });
     }catch(error){
         console.error("Failed to Fetch News:", error);
         res.status(500).json({ error: "Failed to Fetch News" });

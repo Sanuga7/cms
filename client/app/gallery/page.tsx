@@ -1,89 +1,82 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import { ExternalLink, Search, Calendar, Images, Camera } from "lucide-react";
+import { ExternalLink, Search, Calendar, Images, Camera, ChevronLeft, ChevronRight, } from "lucide-react";
+
+type PlatformType = "Facebook Album" | "Google Photos" | "Google Drive" | "Other";  
 
 interface GalleryAlbum {
   id: string;
   title: string;
-  category: "Sports" | "Events" | "Academics" | "Cultural";
+  categoryId: number;
+  galleryCategory?: { name: string };
   date: string;
   coverImage: string;
   externalUrl: string;
-  platform: "Facebook Album" | "Google Photos" | "Google Drive";
+  platform: PlatformType;
 }
 
-const albums: GalleryAlbum[] = [
-  {
-    id: "sports-meet-2025",
-    title: "Annual Inter-House Sports Meet 2025",
-    category: "Sports",
-    date: "March 2025",
-    coverImage: "/no-result.jpg",
-    externalUrl: "https://www.facebook.com",
-    platform: "Facebook Album",
-  },
-  {
-    id: "big-match",
-    title: "Battle of the Blues & Greens – Big Match",
-    category: "Sports",
-    date: "March 2025",
-    coverImage: "/no-result.jpg",
-    externalUrl: "https://www.facebook.com",
-    platform: "Facebook Album",
-  },
-  {
-    id: "prefects-investiture",
-    title: "Prefects' Guild Investiture Ceremony",
-    category: "Events",
-    date: "February 2025",
-    coverImage: "/no-result.jpg",
-    externalUrl: "https://photos.google.com",
-    platform: "Google Photos",
-  },
-  {
-    id: "english-day",
-    title: "Annual English Day Celebrations",
-    category: "Academics",
-    date: "October 2024",
-    coverImage: "/no-result.jpg",
-    externalUrl: "https://www.facebook.com",
-    platform: "Facebook Album",
-  },
-  {
-    id: "colours-night",
-    title: "Annual Colours Awarding Ceremony",
-    category: "Sports",
-    date: "November 2024",
-    coverImage: "/no-result.jpg",
-    externalUrl: "https://photos.google.com",
-    platform: "Google Photos",
-  },
-  {
-    id: "vesak-bhakthi-gee",
-    title: "Vesak Lantern Exhibition & Bhakthi Gee",
-    category: "Cultural",
-    date: "May 2024",
-    coverImage: "/no-result.jpg",
-    externalUrl: "https://drive.google.com",
-    platform: "Google Drive",
-  },
-];
+interface PaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
 
-const categories = ["All", "Sports", "Events", "Academics", "Cultural"] as const;
+interface GalleryCategory {
+  id: number;
+  name: string;
+}
 
 export default function GalleryPage() {
-  const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const [albums, setAlbums] = useState<GalleryAlbum[]>([]);
+  const [categories, setCategories] = useState<GalleryCategory[]>([
+    { id: 0, name: "All" },
+  ]);
+  const [pagination, setPagination] = useState<PaginationMeta>({ page: 1, limit: 6, total: 0, totalPages: 1 });
+  const [selectedCategory, setSelectedCategory] = useState<number>(0);
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(true);
+  const [page, setPage] = useState<number>(1);
 
-  const filteredAlbums = albums.filter((album) => {
-    const matchesCategory =
-      selectedCategory === "All" || album.category === selectedCategory;
-    const matchesSearch = album.title
-      .toLowerCase()
-      .includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesSearch;
-  });
+  useEffect(() => {
+     const fetchGalleryData = async () => {
+      setLoading(true);
+       try {
+         const url = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:6000";
+
+         const params = new URLSearchParams({
+          page: String(page),
+          limit: "6",
+         });
+
+         if(selectedCategory !== 0){
+          params.set("categoryId", String(selectedCategory));
+         }
+
+         if(searchQuery.trim()){
+          params.set("search", searchQuery.trim());
+         }
+         const response = await fetch(`${url}/api/getGalleryAlbums?${params.toString()}`);
+         if (!response.ok) {
+           throw new Error(`HTTP error! status: ${response.status}`);
+         }
+         const data = await response.json();
+         const albums: GalleryAlbum[] = data.albums ?? [];
+         const categories: GalleryCategory[] = data.categories ?? [];
+         setAlbums(albums);
+         setCategories([{ id: 0, name: "All" }, ...categories]);
+         setPagination(data.pagination ?? { page: 1, limit: 6, total: albums.length, totalPages: 1 });
+       }catch(error){
+         console.error("Error fetching gallery data:", error);
+       }finally{
+         setLoading(false);
+       }
+     }
+     fetchGalleryData();
+  }, [page, selectedCategory, searchQuery]);
+  
+
 
   return (
     <main className="min-h-screen bg-gray-50 text-[#020617] font-sans">
@@ -112,16 +105,16 @@ export default function GalleryPage() {
           <div className="flex flex-wrap gap-2">
             {categories.map((category) => (
               <button
-                key={category}
+                key={category.id}
                 type="button"
-                onClick={() => setSelectedCategory(category)}
+                onClick={() => setSelectedCategory(category.id)}
                 className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition ${
-                  selectedCategory === category
+                  selectedCategory === category.id
                     ? "bg-[#020617] text-[#F6BE00]"
                     : "bg-white text-gray-700 border border-gray-200 hover:border-[#020617]"
                 }`}
               >
-                {category}
+                {category.name}
               </button>
             ))}
           </div>
@@ -142,16 +135,16 @@ export default function GalleryPage() {
         </div>
 
         {/* Album Grid */}
-        {filteredAlbums.length === 0 ? (
+        {albums.length === 0 ? (
           <div className="text-center py-16 bg-white rounded-2xl border border-dashed border-gray-300">
             <Images className="mx-auto text-gray-300 mb-3" size={36} />
             <p className="text-gray-500 font-medium">
-              No albums matched &quot;{searchQuery}&quot;.
+              No albums matched
             </p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {filteredAlbums.map((album) => (
+            {albums.map((album) => (
               <a
                 key={album.id}
                 href={album.externalUrl}
@@ -171,9 +164,11 @@ export default function GalleryPage() {
                   <div className="absolute inset-0 bg-gradient-to-t from-[#020617]/70 via-transparent to-transparent" />
 
                   {/* Category Badge */}
-                  <span className="absolute top-3 left-3 bg-[#F6BE00] text-[#020617] text-[10px] font-extrabold px-2.5 py-1 rounded uppercase tracking-wider shadow">
-                    {album.category}
+                  {album.galleryCategory?.name && (
+                    <span className="absolute top-3 left-3 bg-[#F6BE00] text-[#020617] text-[10px] font-extrabold px-2.5 py-1 rounded uppercase tracking-wider shadow">
+                    {album.galleryCategory.name}
                   </span>
+                  )}
 
                   {/* External Platform Pill */}
                   <span className="absolute bottom-3 right-3 bg-[#020617]/85 text-white text-[11px] font-semibold px-3 py-1 rounded-full flex items-center gap-1.5 backdrop-blur-sm">
@@ -206,6 +201,47 @@ export default function GalleryPage() {
             ))}
           </div>
         )}
+
+        {pagination.totalPages > 1 && (
+            <div className="mt-10 flex items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => setPage((prev) => Math.max(1, prev - 1))}
+                disabled={page === 1}
+                className="inline-flex items-center gap-1 px-4 py-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-[#020617] hover:border-[#020617] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
+              >
+                <ChevronLeft size={16} /> Prev
+              </button>
+
+              {Array.from({ length: pagination.totalPages }, (_, i) => i + 1).map(
+                (pageNum) => (
+                  <button
+                    key={pageNum}
+                    type="button"
+                    onClick={() => setPage(pageNum)}
+                    className={`w-10 h-10 rounded-lg text-sm font-bold transition cursor-pointer ${
+                      page === pageNum
+                        ? "bg-[#020617] text-[#F6BE00]"
+                        : "bg-white border border-gray-300 text-gray-700 hover:border-[#020617]"
+                    }`}
+                  >
+                    {pageNum}
+                  </button>
+                )
+              )}
+
+              <button
+                type="button"
+                onClick={() =>
+                  setPage((prev) => Math.min(pagination.totalPages, prev + 1))
+                }
+                disabled={page >= pagination.totalPages}
+                className="inline-flex items-center gap-1 px-4 py-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-[#020617] hover:border-[#020617] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
+              >
+                Next <ChevronRight size={16} />
+              </button>
+            </div>
+          )}
       </section>
     </main>
   );

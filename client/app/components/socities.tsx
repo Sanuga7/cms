@@ -1,179 +1,87 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { Users, Search, Sparkles, ArrowRight } from "lucide-react";
 
-interface Society {
-  id: string;
+interface Category {
+  id: number;
   name: string;
-  category:
-    | "Academic & Innovation"
-    | "Arts & Media"
-    | "Leadership & Service"
-    | "Health & Environment";
-  description: string;
-  image: string;
-  keyFocus: string[];
 }
 
-const societiesData: Society[] = [
-  {
-    id: "it-club",
-    name: "IT Club",
-    category: "Academic & Innovation",
-    description:
-      "Drives technological literacy, software skills, and digital innovation across the school, spearheading the college's Annual IT Day.",
-    image: "/no-result.jpg",
-    keyFocus: ["Annual IT Day", "Computing & Coding", "Tech Competitions"],
-  },
-  {
-    id: "new-inventors-club",
-    name: "New Inventors Club",
-    category: "Academic & Innovation",
-    description:
-      "Encourages hands-on creativity, engineering thinking, and practical problem-solving, contributing to the school's Annual Technical Day and national invention exhibitions.",
-    image: "/no-result.jpg",
-    keyFocus: ["Annual Technical Day", "Prototyping", "Student Innovations"],
-  },
-  {
-    id: "maths-society",
-    name: "Maths Society",
-    category: "Academic & Innovation",
-    description:
-      "Promotes analytical thinking and mathematical excellence through quizzes, olympiad preparation, and peer-led problem-solving sessions.",
-    image: "/no-result.jpg",
-    keyFocus: ["Olympiad Prep", "Math Quizzes", "Analytical Skills"],
-  },
-  {
-    id: "commerce-society",
-    name: "Commerce Society",
-    category: "Academic & Innovation",
-    description:
-      "Connects A/L and O/L commerce students with practical business, accounting, and entrepreneurship skills through seminars and inter-school events.",
-    image: "/no-result.jpg",
-    keyFocus: ["Commerce Day", "Entrepreneurship", "Business Seminars"],
-  },
-  {
-    id: "english-language-society",
-    name: "English Language Society",
-    category: "Academic & Innovation",
-    description:
-      "Builds confidence in spoken and written English through literature, drama, and public speaking, organizing the college's Annual English Day.",
-    image: "/no-result.jpg",
-    keyFocus: ["Annual English Day", "Creative Writing", "Public Speaking"],
-  },
-  {
-    id: "china-radio-club",
-    name: "China Radio Club",
-    category: "Arts & Media",
-    description:
-      "A unique cultural and broadcasting society at Lumbini College that explores international radio, cultural exchange, and communication.",
-    image: "/no-result.jpg",
-    keyFocus: ["Cultural Exchange", "Radio & Listening", "Global Awareness"],
-  },
-  {
-    id: "drama-society",
-    name: "Drama Society",
-    category: "Arts & Media",
-    description:
-      "Nurtures acting, directing, and stagecraft, carrying forward Lumbini College's rich theatrical heritage.",
-    image: "/no-result.jpg",
-    keyFocus: ["Stage Productions", "Inter-School Drama", "Acting Workshops"],
-  },
-  {
-    id: "eastern-western-bands",
-    name: "Eastern & Western Bands",
-    category: "Arts & Media",
-    description:
-      "Provides the ceremonial rhythm and musical pride of Lumbini College at the Annual Sports Meet, Colours Night, and national school parades.",
-    image: "/no-result.jpg",
-    keyFocus: ["Annual Sports Meet", "Ceremonial Parades", "Musical Training"],
-  },
-  {
-    id: "media-unit",
-    name: "Media Unit",
-    category: "Arts & Media",
-    description:
-      "Handles school announcing, event broadcasting, journalism, and live coverage for major college assemblies, sports meets, and annual functions.",
-    image: "/no-result.jpg",
-    keyFocus: ["Event Broadcasting", "School Announcing", "Journalism"],
-  },
-  {
-    id: "photographic-society",
-    name: "Photographic Society",
-    category: "Arts & Media",
-    description:
-      "Captures the defining moments of school life—from sports victories to cultural festivals—while training students in visual storytelling.",
-    image: "/no-result.jpg",
-    keyFocus: ["Event Photography", "Visual Storytelling", "Exhibitions"],
-  },
-  {
-    id: "oratory-debating-union",
-    name: "Oratory & Debating Union",
-    category: "Leadership & Service",
-    description:
-      "Sharpens critical thinking, argumentation, and eloquence, representing Lumbini College in inter-school debating and oratory competitions.",
-    image: "/no-result.jpg",
-    keyFocus: ["Inter-School Debates", "Oratory", "Critical Thinking"],
-  },
-  {
-    id: "buddhist-society",
-    name: "Buddhist Society",
-    category: "Leadership & Service",
-    description:
-      "Guides spiritual and moral development through religious observances, Sil programs, Vesak activities, and Dhamma education.",
-    image: "/no-result.jpg",
-    keyFocus: ["Religious Observances", "Dhamma Programs", "Community Welfare"],
-  },
-  {
-    id: "prefects-guild",
-    name: "Prefects' Guild",
-    category: "Leadership & Service",
-    description:
-      "Bridges the gap between teachers and students, upholding college discipline and leadership across Steward, Junior, Senior, Deputy, and Head Prefect ranks.",
-    image: "/no-result.jpg",
-    keyFocus: ["Student Leadership", "School Discipline", "Event Coordination"],
-  },
-  {
-    id: "red-cross-society",
-    name: "Red Cross Society",
-    category: "Health & Environment",
-    description:
-      "Trains students in first aid, emergency response, and humanitarian service, supporting safety during sports meets and school events.",
-    image: "/no-result.jpg",
-    keyFocus: ["First Aid Support", "Humanitarian Service", "Disaster Preparedness"],
-  },
-  {
-    id: "environment-society",
-    name: "Environment Society",
-    category: "Health & Environment",
-    description:
-      "Champions sustainability, green campus initiatives, and ecological awareness among students.",
-    image: "/no-result.jpg",
-    keyFocus: ["Green Initiatives", "Conservation", "Eco Awareness"],
-  },
-];
-
-const categories = [
-  "All",
-  "Academic & Innovation",
-  "Arts & Media",
-  "Leadership & Service",
-] as const;
+interface Society {
+  id: number;
+  title: string;
+  category: { name: string };
+  description: string;
+  categoryId: number;
+  mic: string;
+  statusId: number;
+  status: { status: string };
+  imageId: number;
+  image: { path: string } | null;
+  societyFocusAreas: { id: number; focusArea: string }[];
+}
 
 const Societies = () => {
-  const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const [societies, setSocieties] = useState<Society[]>([]);
+  const [categories, setCategories] = useState<Category[]>([
+    { id: 0, name: "All" },
+  ]);
+  const [selectedSociety, setSelectedSociety] = useState<Society | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<number>(0);
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [activeSociety, setActiveSociety] = useState<Society>(societiesData[0]);
+  const [loading, setLoading] = useState(true);
 
-  const filteredSocieties = societiesData.filter((society) => {
+  useEffect(() => {
+    const getSocieties = async () => {
+      try {
+        const url = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:6000";
+        const response = await fetch(`${url}/api/getSocieties`);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        const list: Society[] = data.societies ?? [];
+        const fetchCategories: { id: number; name: string }[] =
+          data.categories ?? [];
+        setSocieties(list);
+        setCategories([{ id: 0, name: "All" }, ...fetchCategories]);
+      } catch (error) {
+        console.error("Error fetching societies data:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    getSocieties();
+  }, []);
+
+  const filteredSocieties = societies.filter((society) => {
     const matchesCategory =
-      selectedCategory === "All" || society.category === selectedCategory;
+      selectedCategory === 0 || society.categoryId === selectedCategory;
+    const query = searchQuery.toLowerCase().trim();
     const matchesSearch =
-      society.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      society.description.toLowerCase().includes(searchQuery.toLowerCase());
+      !query ||
+      society.title.toLowerCase().includes(query) ||
+      society.description.toLowerCase().includes(query) ||
+      society.mic.toLowerCase().includes(query);
     return matchesCategory && matchesSearch;
   });
+
+  if (loading) {
+    return (
+      <div className="max-w-7xl mx-auto px-6 py-12 text-center text-gray-500">
+        Loading societies...
+      </div>
+    );
+  }
+
+  if (!selectedSociety) {
+    return (
+      <div className="max-w-7xl mx-auto px-6 py-12 text-center text-gray-500">
+        No societies found.
+      </div>
+    );
+  }
 
   return (
     <section className="max-w-7xl mx-auto px-6 py-12 font-sans">
@@ -197,7 +105,8 @@ const Societies = () => {
             type="text"
             placeholder="Search societies..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => setSearchQuery(e.target.value)
+            }
             className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm text-[#020617] focus:outline-none focus:border-[#F6BE00] focus:ring-2 focus:ring-[#F6BE00]/20 transition"
           />
         </div>
@@ -207,15 +116,15 @@ const Societies = () => {
       <div className="flex flex-wrap gap-2.5 mb-10">
         {categories.map((category) => (
           <button
-            key={category}
-            onClick={() => setSelectedCategory(category)}
+            key={category.id}
+            onClick={() => setSelectedCategory(category.id)}
             className={`px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 ${
-              selectedCategory === category
+              selectedCategory === category.id
                 ? "bg-[#020617] text-[#F6BE00] shadow-md scale-105"
                 : "bg-gray-100 text-gray-700 hover:bg-gray-200"
             }`}
           >
-            {category}
+            {category.name}
           </button>
         ))}
       </div>
@@ -225,15 +134,17 @@ const Societies = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12">
           {/* Image */}
           <div className="lg:col-span-5 relative min-h-[260px] lg:min-h-[340px]">
-            <Image
-              src={activeSociety.image}
-              alt={activeSociety.name}
-              fill
-              className="object-cover"
-            />
+            {selectedSociety.image?.path && (
+              <Image
+                src={selectedSociety.image.path}
+                alt={selectedSociety.title}
+                fill
+                className="object-cover"
+              />
+            )}
             <div className="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-[#020617] via-[#020617]/40 to-transparent" />
             <span className="absolute top-5 left-5 bg-[#F6BE00] text-[#020617] text-[11px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider shadow">
-              {activeSociety.category}
+              {selectedSociety.category.name}
             </span>
           </div>
 
@@ -241,28 +152,31 @@ const Societies = () => {
           <div className="lg:col-span-7 p-8 md:p-10 flex flex-col justify-between">
             <div>
               <h3 className="text-2xl md:text-3xl font-bold text-white mb-4">
-                {activeSociety.name}
+                {selectedSociety.title}
               </h3>
               <p className="text-gray-300 text-sm md:text-base leading-relaxed mb-8">
-                {activeSociety.description}
+                {selectedSociety.description}
               </p>
             </div>
 
-            <div>
-              <h4 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3 flex items-center gap-2">
-                <Sparkles size={15} className="text-[#F6BE00]" /> Key Focus Areas
-              </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {activeSociety.keyFocus.map((item, idx) => (
+            {selectedSociety.societyFocusAreas.length > 0 && (
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3 flex items-center gap-2">
+                  <Sparkles size={15} className="text-[#F6BE00]" /> Key Focus
+                  Areas
+                </h4>
+               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {selectedSociety.societyFocusAreas.map((item) => (
                   <div
-                    key={idx}
+                    key={item.id}
                     className="bg-white/5 border-l-2 border-[#F6BE00] px-3.5 py-2.5 rounded-r-lg text-xs text-gray-200 font-medium"
                   >
-                    {item}
+                    {item.focusArea}
                   </div>
                 ))}
-              </div>
+              </div>   
             </div>
+            )}
           </div>
         </div>
       </div>
@@ -271,17 +185,18 @@ const Societies = () => {
       {filteredSocieties.length === 0 ? (
         <div className="text-center py-16 bg-gray-50 rounded-2xl border border-dashed border-gray-300">
           <p className="text-gray-500 font-medium">
-            No societies matched &quot;{searchQuery}&quot;. Try clearing your search or switching categories.
+            No societies matched &quot;{searchQuery}&quot;. Try clearing your
+            search or switching categories.
           </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {filteredSocieties.map((society) => {
-            const isSelected = activeSociety.id === society.id;
+            const isSelected = selectedSociety.id === society.id;
             return (
               <div
                 key={society.id}
-                onClick={() => setActiveSociety(society)}
+                onClick={() => setSelectedSociety(society)}
                 className={`cursor-pointer rounded-2xl p-6 transition-all duration-300 flex flex-col justify-between border-2 ${
                   isSelected
                     ? "bg-[#020617] text-white border-[#F6BE00] shadow-xl -translate-y-1"
@@ -297,16 +212,18 @@ const Societies = () => {
                           : "bg-yellow-50 text-[#020617] border border-yellow-200"
                       }`}
                     >
-                      {society.category}
+                      {society.category.name}
                     </span>
                     <Users
                       size={18}
-                      className={isSelected ? "text-[#F6BE00]" : "text-gray-400"}
+                      className={
+                        isSelected ? "text-[#F6BE00]" : "text-gray-400"
+                      }
                     />
                   </div>
 
                   <h3 className="text-lg font-bold leading-snug mb-2">
-                    {society.name}
+                    {society.title}
                   </h3>
                   <p
                     className={`text-xs leading-relaxed line-clamp-3 mb-4 ${

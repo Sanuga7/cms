@@ -5,6 +5,19 @@ const router = Router();
 
 router.get("/getSocieties", async (req, res) => {
   try {
+
+    const categoryId = req.query.categoryId ? Number(req.query.categoryId) : undefined;
+    const search = typeof req.query.search === "string" ? req.query.search.trim() : "";
+
+    const where = {
+      statusId: 1,
+      categoryId: categoryId && !isNaN(categoryId) ? { equals: categoryId } : undefined,
+      OR: [
+        { title: { contains: search, mode: "insensitive" as const } },
+        { description: { contains: search, mode: "insensitive" as const } },
+      ],
+    }
+
     const [categories, societies] = await Promise.all([
       prisma.societyCategory.findMany({
         select: {
@@ -13,7 +26,7 @@ router.get("/getSocieties", async (req, res) => {
         },
       }),
       prisma.society.findMany({
-        where: { statusId: { equals: 1 } },
+        where: where,
         select: {
           id: true,
           title: true,

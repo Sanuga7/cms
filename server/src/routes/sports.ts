@@ -4,7 +4,7 @@ import { prisma } from "../config/prisma";
 
 const router = Router();
 
-router.get("/", async (req: Request, res: Response) => {
+router.get("/getSports", async (req: Request, res: Response) => {
     try{
         const sports = await prisma.sport.findMany({
             where: { statusId: { equals: 1 } },
